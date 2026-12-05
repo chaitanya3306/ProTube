@@ -88,6 +88,115 @@ html.ytcf-hide-views .ytcf-views {
   display: none !important;
 }
 
+/* Layer A: Ad Blocker cosmetic hiding (gated by html.ytcf-block-ads) */
+html.ytcf-block-ads ytd-masthead-ad-v3-renderer,
+html.ytcf-block-ads #masthead-ad,
+html.ytcf-block-ads ytd-banner-promo-renderer,
+html.ytcf-block-ads ytd-statement-banner-renderer,
+html.ytcf-block-ads ytd-video-masthead-ad-v3-renderer,
+html.ytcf-block-ads ytd-ad-slot-renderer,
+html.ytcf-block-ads ad-slot-renderer,
+html.ytcf-block-ads ytd-in-feed-ad-layout-renderer,
+html.ytcf-block-ads ytd-display-ad-renderer,
+html.ytcf-block-ads ytd-promoted-sparkles-web-renderer,
+html.ytcf-block-ads ytd-promoted-sparkles-text-search-renderer,
+html.ytcf-block-ads ytd-promoted-video-renderer,
+html.ytcf-block-ads ytd-compact-promoted-video-renderer,
+html.ytcf-block-ads ytd-search-pyv-renderer,
+html.ytcf-block-ads ytd-brand-video-shelf-renderer,
+html.ytcf-block-ads ytd-brand-video-singleton-renderer,
+html.ytcf-block-ads ytm-promoted-sparkles-web-renderer,
+html.ytcf-block-ads ytd-rich-item-renderer:has(> #content > ytd-ad-slot-renderer),
+html.ytcf-block-ads ytd-rich-item-renderer:has(ytd-ad-slot-renderer),
+html.ytcf-block-ads ytd-rich-section-renderer:has(> #content > ytd-statement-banner-renderer),
+html.ytcf-block-ads ytd-rich-section-renderer:has(> #content > ytd-brand-video-shelf-renderer),
+html.ytcf-block-ads ytd-item-section-renderer:has(> #contents > ytd-ad-slot-renderer:only-child),
+html.ytcf-block-ads .ytp-ad-overlay-container,
+html.ytcf-block-ads .ytp-ad-overlay-slot,
+html.ytcf-block-ads .ytp-ad-image-overlay,
+html.ytcf-block-ads .ytp-ad-text-overlay,
+html.ytcf-block-ads .ytp-ad-player-overlay-flyout-cta,
+html.ytcf-block-ads .ytp-ad-action-interstitial,
+html.ytcf-block-ads .ytp-ad-badge,
+html.ytcf-block-ads .ytp-ad-simple-ad-badge,
+html.ytcf-block-ads .ytp-ad-visit-advertiser-button,
+html.ytcf-block-ads #player-ads,
+html.ytcf-block-ads ytd-companion-slot-renderer,
+html.ytcf-block-ads ytd-action-companion-ad-renderer,
+html.ytcf-block-ads ytd-player-legacy-desktop-watch-ads-renderer,
+html.ytcf-block-ads ytm-companion-ad-renderer,
+html.ytcf-block-ads #watch-channel-brand-div,
+html.ytcf-block-ads ytd-mealbar-promo-renderer,
+html.ytcf-block-ads yt-mealbar-promo-renderer,
+html.ytcf-block-ads ytd-primetime-promo-renderer,
+html.ytcf-block-ads ytd-popup-container tp-yt-paper-dialog:has(ytd-mealbar-promo-renderer) {
+  display: none !important;
+  height: 0 !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+html.ytcf-block-ads #player-ads:empty,
+html.ytcf-block-ads #masthead-ad:empty,
+html.ytcf-block-ads ytd-companion-slot-renderer:empty {
+  display: none !important;
+}
+
+/* Shopping / product shelves under videos */
+html.ytcf-block-ads.ytcf-hide-shopping ytd-merch-shelf-renderer,
+html.ytcf-block-ads.ytcf-hide-shopping ytd-product-shelf-renderer,
+html.ytcf-block-ads.ytcf-hide-shopping ytm-product-shelf-renderer,
+html.ytcf-block-ads.ytcf-hide-shopping ytd-horizontal-card-list-renderer:has(ytd-product-card-renderer),
+html.ytcf-block-ads.ytcf-hide-shopping #shopping-timely-shelf,
+html.ytcf-block-ads.ytcf-hide-shopping ytd-engagement-panel-section-list-renderer[target-id="shopping_panel_for_watch"] {
+  display: none !important;
+  height: 0 !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+/* Layer E: Calm one-time anti-adblock notice */
+.ytcf-adblock-notice {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 9999;
+  max-width: 360px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--yt-spec-raised-background, #212121);
+  color: var(--yt-spec-text-primary, #f1f1f1);
+  border: 1px solid rgba(62, 166, 255, 0.4);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  font-family: "Roboto", "YouTube Sans", Arial, sans-serif;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.ytcf-adblock-notice-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.ytcf-adblock-notice-btn {
+  border: 0;
+  border-radius: 16px;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  background: #3ea6ff;
+  color: #0f0f0f;
+}
+
+.ytcf-adblock-notice-btn.ghost {
+  background: rgba(255, 255, 255, 0.12);
+  color: var(--yt-spec-text-primary, #f1f1f1);
+}
+
 #yt-custom-feed-root {
   display: none;
   position: fixed !important;
