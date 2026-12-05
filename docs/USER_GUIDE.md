@@ -33,8 +33,7 @@ Click the ProTube icon on your browser toolbar anytime to open the quick control
 
 **How to turn it off:** Uncheck any topic or channel and click **Save changes**, or switch **Homepage mode** to **Zen Mode** if you do not want a feed at all.
 
-<!-- SCREENSHOT_SLOT: docs/images/options-topics.png -->
-> **Screenshot coming soon:** `docs/images/options-topics.png` — 1-Click Starter Packs and Topics editor on the Settings page.
+![1-Click Starter Packs and Topics editor on the Settings page](images/options-topics.png)
 
 ---
 
@@ -87,8 +86,7 @@ Click the ProTube icon on your browser toolbar anytime to open the quick control
 
 **How to turn it off:** Click **Show Feed** in the Zen Mode toolbar (or **Browse Productive Feed**), or uncheck **Zen Mode (Search Only)** in the popup.
 
-<!-- SCREENSHOT_SLOT: docs/images/zen-mode.png -->
-> **Screenshot coming soon:** `docs/images/zen-mode.png` — Zen Mode search screen.
+![Zen Mode search screen](images/zen-mode.png)
 
 ---
 

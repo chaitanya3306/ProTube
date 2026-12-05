@@ -67,8 +67,7 @@ Watch a video without falling into a rabbit hole: hide the **"Up Next" sidebar**
 ### 🧘 Zen Mode & Watch Queue
 Switch to **Zen Mode** for a calm `"What are you here to learn?"` search screen with zero recommendations, or click **+ Save** on any video to build a local **Saved Queue**.
 
-<!-- SCREENSHOT_SLOT: docs/images/zen-mode.png -->
-> **Screenshot coming soon:** `docs/images/zen-mode.png` — Zen Mode search screen.
+![Zen Mode search screen](docs/images/zen-mode.png)
 
 ### 🚫 Built-In YouTube Ad Blocker (Toggleable)
 Blocks most banner ads, sponsored feed cards, overlays, and in-stream video ads using rules bundled right inside the extension. Includes a **Support Creators (Allowlist)** list so ads can still play on your favorite channels, plus a local ads-blocked counter.

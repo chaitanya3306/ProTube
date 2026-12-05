@@ -68,8 +68,7 @@ Never leave an unrestricted Google Cloud key lying around. Restricting it ensure
 5. Click **Save changes** in the top-right corner of the Settings page.
 6. **What you should see:** A confirmation banner saying *"Saved. Your YouTube feed will update automatically."* Under the API key box, the status badge changes from `Starter Mode: 0 API quota used` to an estimate like `Est. 1010 / 10,000 daily units per full refresh`.
 
-<!-- SCREENSHOT_SLOT: docs/images/api-key-step-3.png -->
-> **Screenshot coming soon:** `docs/images/api-key-step-3.png` — ProTube Settings showing the YouTube Data API key box and Save changes button.
+![ProTube Settings showing the YouTube Data API key box and Save changes button](images/api-key-step-3.png)
 
 ---
 
