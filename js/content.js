@@ -112,7 +112,11 @@
       if (areaName === "sync" && changes[YTFeedConstants.SETTINGS_KEY]) {
         var oldVal = changes[YTFeedConstants.SETTINGS_KEY].oldValue;
         var newVal = changes[YTFeedConstants.SETTINGS_KEY].newValue;
-        applySettingsAndShield().then(function () {
+        var oldAb = (oldVal && oldVal.adblock) || {};
+        var newAb = (newVal && newVal.adblock) || {};
+        var resetCb = (oldAb.enabled === false && newAb.enabled !== false) ||
+          (oldAb.layers && oldAb.layers.pruning === false && (!newAb.layers || newAb.layers.pruning !== false));
+        applySettingsAndShield({ resetCircuitBreaker: resetCb }).then(function () {
           if (isHomePath() && !fetchInFlight && feedConfigChanged(oldVal, newVal)) {
             lastFeed = null;
             loadFeed(false);
@@ -172,6 +176,11 @@
   function onNavigate() {
     applySettingsAndShield().then(function () {
       if (maybeRedirectShorts()) return;
+      if (typeof YTFeedAdblock !== "undefined" && YTFeedAdblock.onNavigate) {
+        try {
+          YTFeedAdblock.onNavigate();
+        } catch (_) {}
+      }
       if (isWatchPath()) {
         if (lastWatchHref !== location.href) {
           lastWatchHref = location.href;
@@ -202,7 +211,7 @@
     if (!lastFeed) paintCachedThenFetch();
   }
 
-  function applySettingsAndShield() {
+  function applySettingsAndShield(adblockOpts) {
     return YTFeedStorage.getSettings().then(function (settings) {
       currentSettings = settings;
       var hide = settings.hideNative || {};
@@ -220,6 +229,11 @@
       doc.classList.toggle("yt-collapse-comments", hide.collapseComments !== false);
       doc.classList.toggle("ytcf-calm-thumbs", !!calm.calmThumbnails);
       doc.classList.toggle("ytcf-hide-views", !!calm.hideViewCounts);
+      if (typeof YTFeedAdblock !== "undefined" && YTFeedAdblock.applySettings) {
+        try {
+          YTFeedAdblock.applySettings(settings, adblockOpts);
+        } catch (_) {}
+      }
       return settings;
     });
   }

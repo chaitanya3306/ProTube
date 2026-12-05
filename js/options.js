@@ -59,6 +59,8 @@
     document.getElementById("channelForm").addEventListener("submit", onFindChannel);
     document.getElementById("trustedForm").addEventListener("submit", onFindTrustedChannel);
     document.getElementById("resetLearnedBtn").addEventListener("click", onResetLearned);
+    document.getElementById("resetAdsCounterBtn").addEventListener("click", onResetAdsCounter);
+    document.getElementById("adblockAllowForm").addEventListener("submit", onAddAllowlistedChannel);
     document.getElementById("cbLlmEnabled").addEventListener("change", onToggleLlm);
     document.getElementById("exportBtn").addEventListener("click", exportSettings);
     document.getElementById("importInput").addEventListener("change", importSettings);
@@ -75,6 +77,7 @@
     renderPresetPacks();
     renderCalmUI();
     renderClickbait();
+    renderAdblock();
     renderHide();
     renderTopics();
     renderChannels();
@@ -134,6 +137,139 @@
         showBanner("Learned clickbait feedback has been reset.", false);
       }
     });
+  }
+
+  function renderAdblock() {
+    var ab = settings.adblock || {};
+    var layers = ab.layers || {};
+    document.getElementById("abEnabled").checked = ab.enabled !== false;
+    document.getElementById("abHideShopping").checked = ab.hideShopping !== false;
+    document.getElementById("abLayerCosmetic").checked = layers.cosmetic !== false;
+    document.getElementById("abLayerNetwork").checked = layers.network !== false;
+    document.getElementById("abLayerPruning").checked = layers.pruning !== false;
+    document.getElementById("abLayerPlayback").checked = layers.playback !== false;
+
+    var weekAds = (stats && stats.adsBlockedWeek) || 0;
+    var totalAds = (stats && stats.adsBlockedTotal) || 0;
+    document.getElementById("adblockStats").textContent =
+      "Blocked " + weekAds + " ads this week · " + totalAds + " total";
+
+    var host = document.getElementById("adblockAllowlist");
+    host.innerHTML = "";
+    var list = ab.allowlistedChannels || [];
+    if (!list.length) {
+      host.innerHTML = '<div class="help">No allowlisted creator channels yet.</div>';
+      return;
+    }
+    list.forEach(function (ch, index) {
+      var identifier = (typeof ch === "string")
+        ? ch
+        : ([ch.handle, ch.channelId].filter(Boolean).join(" · ") || ch.title || "");
+      var label = (typeof ch === "string") ? ch : (ch.title || ch.handle || ch.channelId || "");
+      var row = document.createElement("div");
+      row.className = "row blocked";
+      row.innerHTML =
+        "<div><strong>" +
+        escapeHtml(label) +
+        "</strong><div class='help'>" +
+        escapeHtml(identifier) +
+        "</div></div>" +
+        '<button type="button" data-unallow="' + index + '">Remove</button>';
+      row.querySelector("button").addEventListener("click", function () {
+        settings.adblock.allowlistedChannels.splice(index, 1);
+        renderAdblock();
+      });
+      host.appendChild(row);
+    });
+  }
+
+  function onResetAdsCounter() {
+    chrome.runtime.sendMessage({ type: YTFeedConstants.MESSAGE.RESET_ADS_COUNTER }, function (resp) {
+      if (resp && resp.ok) {
+        stats = resp.data || stats;
+        renderAdblock();
+        showBanner("Ad-block counter has been reset.", false);
+      }
+    });
+  }
+
+  function addAllowlistEntry(entry) {
+    settings.adblock = settings.adblock || {};
+    settings.adblock.allowlistedChannels = settings.adblock.allowlistedChannels || [];
+    var normHandle = entry.handle ? entry.handle.toLowerCase() : "";
+    var exists = settings.adblock.allowlistedChannels.some(function (item) {
+      if (typeof item === "string") {
+        return (entry.channelId && item === entry.channelId) ||
+          (normHandle && item.toLowerCase() === normHandle);
+      }
+      if (entry.channelId && item.channelId && item.channelId === entry.channelId) return true;
+      if (normHandle && item.handle && item.handle.toLowerCase() === normHandle) return true;
+      return false;
+    });
+    if (!exists) {
+      settings.adblock.allowlistedChannels.push(entry);
+    }
+  }
+
+  function onAddAllowlistedChannel(event) {
+    event.preventDefault();
+    var query = document.getElementById("adblockAllowQuery").value.trim();
+    var label = document.getElementById("adblockAllowLabel").value.trim();
+    var resultsHost = document.getElementById("adblockAllowResults");
+    if (!query) return;
+
+    var ucMatch = query.match(/(?:\/channel\/|^)(UC[A-Za-z0-9_-]{10,})(?:[/?#]|$)/);
+    if (ucMatch) {
+      addAllowlistEntry({ channelId: ucMatch[1], handle: "", title: label || ucMatch[1] });
+      document.getElementById("adblockAllowQuery").value = "";
+      document.getElementById("adblockAllowLabel").value = "";
+      resultsHost.innerHTML = "";
+      renderAdblock();
+      return;
+    }
+
+    var handleMatch = query.match(/(?:youtube\.com\/|^)(@[A-Za-z0-9_.-]+)(?:[/?#]|$)/i);
+    if (handleMatch) {
+      var handle = handleMatch[1].toLowerCase();
+      addAllowlistEntry({ channelId: "", handle: handle, title: label || handle });
+      document.getElementById("adblockAllowQuery").value = "";
+      document.getElementById("adblockAllowLabel").value = "";
+      resultsHost.innerHTML = "";
+      renderAdblock();
+      return;
+    }
+
+    resultsHost.textContent = "Searching…";
+    chrome.runtime.sendMessage(
+      { type: YTFeedConstants.MESSAGE.SEARCH_CHANNEL, query: query },
+      function (response) {
+        if (!response || !response.ok) {
+          resultsHost.textContent = (response && response.error) || "Enter a @handle or UC... channel URL.";
+          return;
+        }
+        resultsHost.innerHTML = "";
+        (response.data || []).forEach(function (ch) {
+          var row = document.createElement("div");
+          row.className = "row channel";
+          row.innerHTML =
+            "<div></div><div><strong>" +
+            escapeHtml(ch.title) +
+            "</strong><div class='help'>" +
+            escapeHtml(ch.channelId) +
+            "</div></div><div></div>" +
+            '<button type="button">Allow</button>';
+          row.querySelector("button").addEventListener("click", function () {
+            addAllowlistEntry({ channelId: ch.channelId, handle: "", title: label || ch.title });
+            document.getElementById("adblockAllowQuery").value = "";
+            document.getElementById("adblockAllowLabel").value = "";
+            resultsHost.innerHTML = "";
+            renderAdblock();
+          });
+          resultsHost.appendChild(row);
+        });
+        if (!response.data.length) resultsHost.textContent = "No channels found.";
+      }
+    );
   }
 
   function onToggleLlm(e) {
@@ -472,6 +608,18 @@
     settings.clickbait.llm.apiKey = document.getElementById("cbLlmKey").value.trim();
     var cap = Number(document.getElementById("cbLlmCap").value);
     settings.clickbait.llm.dailyCap = (!isNaN(cap) && cap >= 1) ? Math.min(100, cap) : 20;
+    settings.adblock = settings.adblock || {};
+    settings.adblock.enabled = document.getElementById("abEnabled").checked;
+    settings.adblock.hideShopping = document.getElementById("abHideShopping").checked;
+    settings.adblock.layers = {
+      cosmetic: document.getElementById("abLayerCosmetic").checked,
+      network: document.getElementById("abLayerNetwork").checked,
+      pruning: document.getElementById("abLayerPruning").checked,
+      playback: document.getElementById("abLayerPlayback").checked
+    };
+    settings.adblock.allowlistedChannels = Array.isArray(settings.adblock.allowlistedChannels)
+      ? settings.adblock.allowlistedChannels
+      : [];
     settings.topics.forEach(function (topic, index) {
       var enabled = document.querySelector('[data-topic-enabled="' + index + '"]');
       var name = document.querySelector('[data-topic-name="' + index + '"]');
@@ -549,13 +697,19 @@
             apiKey: (parsedCb.llm && parsedCb.llm.apiKey) || currentLlmKey
           })
         });
+        var parsedAb = parsed.adblock || {};
+        var mergedAb = Object.assign({}, defaults.adblock, parsedAb, {
+          layers: Object.assign({}, defaults.adblock.layers, parsedAb.layers || {}),
+          allowlistedChannels: Array.isArray(parsedAb.allowlistedChannels) ? parsedAb.allowlistedChannels : []
+        });
         settings = Object.assign({}, defaults, parsed, {
           apiKey: parsed.apiKey || currentKey,
           blockedChannels: Array.isArray(parsed.blockedChannels) ? parsed.blockedChannels : [],
           weights: Object.assign({}, defaults.weights, parsed.weights || {}),
           hideNative: Object.assign({}, defaults.hideNative, parsed.hideNative || {}),
           calmUI: Object.assign({}, defaults.calmUI, parsed.calmUI || {}),
-          clickbait: mergedCb
+          clickbait: mergedCb,
+          adblock: mergedAb
         });
         delete settings.learned;
         var importedLearned = parsed.learned && typeof parsed.learned === "object"

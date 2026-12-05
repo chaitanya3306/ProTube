@@ -36,6 +36,12 @@
       });
     });
 
+    document.getElementById("toggleAdblock").addEventListener("change", function (e) {
+      if (!settings) return;
+      settings.adblock = settings.adblock || {};
+      settings.adblock.enabled = e.target.checked;
+      saveQuickSettings();
+    });
     document.getElementById("toggleClickbait").addEventListener("change", function (e) {
       if (!settings) return;
       settings.clickbait = settings.clickbait || {};
@@ -116,9 +122,17 @@
     renderFocusButton();
 
     var mins = Math.floor(((stats && stats.watchSeconds) || 0) / 60);
+    var adsWeek = (stats && stats.adsBlockedWeek) || 0;
+    var adsTotal = (stats && stats.adsBlockedTotal) || 0;
     document.getElementById("watchToday").textContent = "Today: " + mins + "m";
     document.getElementById("savedCount").textContent = "Saved: " + savedCount;
+    var adsEl = document.getElementById("adsBlocked");
+    if (adsEl) {
+      adsEl.textContent = "Ads: " + adsWeek;
+      adsEl.title = "Ads blocked — This week: " + adsWeek + " · Total: " + adsTotal;
+    }
 
+    document.getElementById("toggleAdblock").checked = !settings.adblock || settings.adblock.enabled !== false;
     document.getElementById("toggleClickbait").checked = !settings.clickbait || settings.clickbait.enabled !== false;
     document.getElementById("toggleZen").checked = settings.homeMode === "zen";
     document.getElementById("toggleSidebar").checked = settings.hideNative.watchSidebar !== false;

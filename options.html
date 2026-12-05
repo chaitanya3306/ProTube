@@ -134,6 +134,39 @@
       <div id="hideNative" class="checks"></div>
     </section>
 
+    <section class="card" id="adsSection">
+      <h2>Ads (YouTube Ad Blocker)</h2>
+      <p class="help">Remove video ads, banner/overlay ads, feed ads, masthead promos, and sponsored cards locally without external filter servers.</p>
+      <div class="row-inline" style="margin-bottom: 12px;">
+        <span id="adblockStats" class="quota-pill">Blocked 0 ads this week · 0 total</span>
+        <button id="resetAdsCounterBtn" type="button">Reset counter</button>
+      </div>
+      <div class="checks" style="margin-bottom: 12px;">
+        <label class="check"><input id="abEnabled" type="checkbox" /> <strong>Block YouTube ads</strong></label>
+        <label class="check"><input id="abHideShopping" type="checkbox" /> Hide Shopping &amp; product shelves under videos</label>
+      </div>
+      <h3 style="font-size:15px; margin: 12px 0 6px;">Protection Layers</h3>
+      <div class="checks" style="margin-bottom: 14px;">
+        <label class="check"><input id="abLayerCosmetic" type="checkbox" /> Layer A: Cosmetic hiding (banners, feed slots, overlays)</label>
+        <label class="check"><input id="abLayerNetwork" type="checkbox" /> Layer B: Network blocking (ad &amp; tracking requests)</label>
+        <label class="check"><input id="abLayerPruning" type="checkbox" /> Layer C: Player-response pruning (in-stream ad payloads)</label>
+        <label class="check"><input id="abLayerPlayback" type="checkbox" /> Layer D: Playback fallback (auto-skip / mute &amp; fast-forward)</label>
+      </div>
+      <h3 style="font-size:15px; margin: 14px 0 6px;">Support Creators (Allowlist)</h3>
+      <p class="help">Ads are never blocked when watching channels on this list. Enter a <code>@handle</code>, channel URL, or <code>UC...</code> channel ID.</p>
+      <div id="adblockAllowlist" class="list"></div>
+      <form id="adblockAllowForm" class="inline-form">
+        <input id="adblockAllowQuery" placeholder="@handle, channel URL, or UC... ID" required />
+        <input id="adblockAllowLabel" placeholder="Display label (optional)" />
+        <span></span>
+        <button type="submit">Allow channel</button>
+      </form>
+      <div id="adblockAllowResults" class="list"></div>
+      <p class="help" style="margin-top: 14px; margin-bottom: 0;">
+        <strong>Honest note:</strong> YouTube updates its ad delivery and anti-adblock checks frequently, so some ads may occasionally appear or trigger a site notice. All rules run locally and update via extension releases with zero telemetry.
+      </p>
+    </section>
+
     <section class="card">
       <h2>Feed Behavior</h2>
       <div class="grid-2">

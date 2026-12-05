@@ -29,8 +29,10 @@ var inflight = null;
 var inflightIsForce = false;
 var moreInflight = null;
 
-chrome.runtime.onMessage.addListener(function (message, _sender, sendResponse) {
-  handleMessage(message)
+var ADBLOCK_RULESET_ID = "ads_rules";
+
+chrome.runtime.onMessage.addListener(function (message, sender, sendResponse) {
+  handleMessage(message, sender)
     .then(function (result) {
       sendResponse({ ok: true, data: result });
     })
@@ -40,7 +42,103 @@ chrome.runtime.onMessage.addListener(function (message, _sender, sendResponse) {
   return true;
 });
 
-function handleMessage(message) {
+function syncAdblockRuleset(settings) {
+  try {
+    if (typeof chrome === "undefined" || !chrome.declarativeNetRequest || !chrome.declarativeNetRequest.updateEnabledRulesets) {
+      return Promise.resolve(false);
+    }
+    var ab = settings && settings.adblock;
+    var layers = (ab && ab.layers) || {};
+    var shouldEnable = (!ab || ab.enabled !== false) && layers.network !== false;
+    var opts = {
+      enableRulesetIds: shouldEnable ? [ADBLOCK_RULESET_ID] : [],
+      disableRulesetIds: shouldEnable ? [] : [ADBLOCK_RULESET_ID]
+    };
+    return Promise.resolve(chrome.declarativeNetRequest.updateEnabledRulesets(opts)).catch(function () {
+      return false;
+    });
+  } catch (_) {
+    return Promise.resolve(false);
+  }
+}
+
+function syncAdblockRulesetFromStorage() {
+  return YTFeedStorage.getSettings()
+    .then(syncAdblockRuleset)
+    .catch(function () {});
+}
+
+if (typeof chrome !== "undefined" && chrome.runtime) {
+  if (chrome.runtime.onInstalled) {
+    chrome.runtime.onInstalled.addListener(function () {
+      syncAdblockRulesetFromStorage();
+    });
+  }
+  if (chrome.runtime.onStartup) {
+    chrome.runtime.onStartup.addListener(function () {
+      syncAdblockRulesetFromStorage();
+    });
+  }
+}
+
+if (typeof chrome !== "undefined" && chrome.tabs && chrome.tabs.onRemoved) {
+  chrome.tabs.onRemoved.addListener(function (tabId) {
+    setTabAllowlistRule(tabId, false);
+  });
+}
+
+syncAdblockRulesetFromStorage();
+
+function setTabAllowlistRule(tabId, allowlisted) {
+  try {
+    if (typeof tabId !== "number" || tabId < 0) return Promise.resolve(false);
+    if (typeof chrome === "undefined" || !chrome.declarativeNetRequest || !chrome.declarativeNetRequest.updateSessionRules) {
+      return Promise.resolve(false);
+    }
+    var ruleId = 100000 + tabId;
+    var payload = allowlisted
+      ? {
+          removeRuleIds: [ruleId],
+          addRules: [
+            {
+              id: ruleId,
+              priority: 2,
+              action: { type: "allow" },
+              condition: {
+                tabIds: [tabId],
+                initiatorDomains: ["youtube.com"]
+              }
+            }
+          ]
+        }
+      : { removeRuleIds: [ruleId] };
+    return Promise.resolve(chrome.declarativeNetRequest.updateSessionRules(payload)).catch(function () {
+      return false;
+    });
+  } catch (_) {
+    return Promise.resolve(false);
+  }
+}
+
+function incrementAdsBlocked(count) {
+  var delta = Math.max(0, Math.min(50, Math.floor(Number(count) || 0)));
+  if (!delta) return YTFeedStorage.getStats();
+  return YTFeedStorage.getStats().then(function (stats) {
+    stats.adsBlockedWeek = (stats.adsBlockedWeek || 0) + delta;
+    stats.adsBlockedTotal = (stats.adsBlockedTotal || 0) + delta;
+    return YTFeedStorage.saveStats(stats);
+  });
+}
+
+function resetAdsCounter() {
+  return YTFeedStorage.getStats().then(function (stats) {
+    stats.adsBlockedWeek = 0;
+    stats.adsBlockedTotal = 0;
+    return YTFeedStorage.saveStats(stats);
+  });
+}
+
+function handleMessage(message, sender) {
   var type = message && message.type;
   var M = YTFeedConstants.MESSAGE;
 
@@ -52,7 +150,10 @@ function handleMessage(message) {
   if (type === M.GET_SETTINGS) return YTFeedStorage.getSettings();
   if (type === M.SAVE_SETTINGS) {
     return YTFeedStorage.saveSettings(message.settings).then(function (settings) {
-      return YTFeedStorage.clearCache().then(function () {
+      return Promise.all([
+        YTFeedStorage.clearCache(),
+        syncAdblockRuleset(settings)
+      ]).then(function () {
         return settings;
       });
     });
@@ -76,6 +177,12 @@ function handleMessage(message) {
     return YTFeedStorage.resetLearned().then(function (l) {
       return YTFeedStorage.clearCache().then(function () { return l; });
     });
+  }
+  if (type === M.INCREMENT_ADS_BLOCKED) return incrementAdsBlocked(message.count);
+  if (type === M.RESET_ADS_COUNTER) return resetAdsCounter();
+  if (type === M.ADBLOCK_SET_TAB_ALLOWLIST) {
+    var tabId = sender && sender.tab ? sender.tab.id : -1;
+    return setTabAllowlistRule(tabId, !!(message && message.allowlisted));
   }
   if (type === M.SEARCH_CHANNEL) return handleSearchChannel(message.query);
   return Promise.reject(new Error("Unknown message: " + type));

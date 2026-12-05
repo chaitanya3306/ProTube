@@ -151,16 +151,21 @@ var YTFeedStorage = (function () {
             watchSeconds: 0,
             focusEndsAt: s.focusEndsAt || 0,
             focusDurationMin: s.focusDurationMin || 25,
-            weekStart: s.weekStart === week ? week : week,
+            weekStart: week,
             filteredClickbaitWeek: s.weekStart === week ? (s.filteredClickbaitWeek || 0) : 0,
+            adsBlockedWeek: s.weekStart === week ? (s.adsBlockedWeek || 0) : 0,
+            adsBlockedTotal: s.adsBlockedTotal || 0,
             llmCallsToday: 0
           };
         } else {
           if (s.weekStart !== week) {
             s.weekStart = week;
             s.filteredClickbaitWeek = 0;
+            s.adsBlockedWeek = 0;
           }
           s.filteredClickbaitWeek = s.filteredClickbaitWeek || 0;
+          s.adsBlockedWeek = s.adsBlockedWeek || 0;
+          s.adsBlockedTotal = s.adsBlockedTotal || 0;
           s.llmCallsToday = s.llmCallsToday || 0;
         }
         resolve(s);
@@ -255,6 +260,10 @@ var YTFeedStorage = (function () {
     merged.clickbait = Object.assign({}, defaults.clickbait, storedCb);
     merged.clickbait.trustedChannels = Array.isArray(storedCb.trustedChannels) ? storedCb.trustedChannels : [];
     merged.clickbait.llm = Object.assign({}, defaults.clickbait.llm, storedCb.llm || {});
+    var storedAb = stored.adblock || {};
+    merged.adblock = Object.assign({}, defaults.adblock, storedAb);
+    merged.adblock.layers = Object.assign({}, defaults.adblock.layers, storedAb.layers || {});
+    merged.adblock.allowlistedChannels = Array.isArray(storedAb.allowlistedChannels) ? storedAb.allowlistedChannels : [];
     merged.topics = Array.isArray(stored.topics)
       ? stored.topics
       : defaults.topics;

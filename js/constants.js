@@ -65,6 +65,18 @@ var YTFeedConstants = (function () {
     }
   };
 
+  var DEFAULT_ADBLOCK = {
+    enabled: true,
+    hideShopping: true,
+    layers: {
+      cosmetic: true,
+      network: true,
+      pruning: true,
+      playback: true
+    },
+    allowlistedChannels: []
+  };
+
   var CLICKBAIT_DATA = {
     sensitivityThresholds: {
       strict: { rejectAt: 42, borderlineAt: 22 },
@@ -361,6 +373,9 @@ var YTFeedConstants = (function () {
     FEEDBACK_VIDEO: "FEEDBACK_VIDEO",
     GET_LEARNED: "GET_LEARNED",
     RESET_LEARNED: "RESET_LEARNED",
+    INCREMENT_ADS_BLOCKED: "INCREMENT_ADS_BLOCKED",
+    RESET_ADS_COUNTER: "RESET_ADS_COUNTER",
+    ADBLOCK_SET_TAB_ALLOWLIST: "ADBLOCK_SET_TAB_ALLOWLIST",
     PING: "PING"
   };
 
@@ -385,6 +400,12 @@ var YTFeedConstants = (function () {
         trustedChannels: [],
         llm: Object.assign({}, DEFAULT_CLICKBAIT.llm)
       },
+      adblock: {
+        enabled: DEFAULT_ADBLOCK.enabled,
+        hideShopping: DEFAULT_ADBLOCK.hideShopping,
+        layers: Object.assign({}, DEFAULT_ADBLOCK.layers),
+        allowlistedChannels: []
+      },
       dailyGoalMinutes: 0,
       maxPerSection: 50,
       maxPerSource: 50,
@@ -400,6 +421,7 @@ var YTFeedConstants = (function () {
     DEFAULT_HIDE: DEFAULT_HIDE,
     DEFAULT_CALM_UI: DEFAULT_CALM_UI,
     DEFAULT_CLICKBAIT: DEFAULT_CLICKBAIT,
+    DEFAULT_ADBLOCK: DEFAULT_ADBLOCK,
     CLICKBAIT_DATA: CLICKBAIT_DATA,
     KEYWORD_SETS: KEYWORD_SETS,
     CACHE_KEY: CACHE_KEY,
