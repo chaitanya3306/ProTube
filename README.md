@@ -73,6 +73,7 @@ ProTube builds for Chromium browsers and Firefox from one source tree:
 ```
 python scripts/validate_extension.py
 node tests/clickbait.test.js
+node tests/adblock.test.js
 python scripts/package_extension.py   # Chrome / Edge / Opera / Brave  -> dist/protube-vX.Y.Z-store.zip
 python scripts/package_firefox.py     # Firefox                       -> dist/protube-vX.Y.Z-firefox.zip
 ```
@@ -98,8 +99,10 @@ ProTube/
 ├── options.html         # Settings, 1-click starter packs, JSON export/import
 ├── PRIVACY.md           # Privacy policy (100% local, zero telemetry)
 ├── CONTRIBUTING.md      # Local setup and PR guidelines
+├── rules/
+│   └── ads.json         # Static declarativeNetRequest ruleset scoped to youtube.com
 ├── css/
-│   ├── content.css      # YouTube Home overlay, Zen Mode, Watch Shield styles
+│   ├── content.css      # YouTube Home overlay, Zen Mode, Watch Shield & Ad Blocker styles
 │   ├── options.css      # Settings page styling
 │   └── popup.css        # Popup styling
 └── js/
@@ -109,9 +112,12 @@ ProTube/
     ├── youtube-api.js   # YouTube Data API v3 + official Atom RSS XML parser
     ├── clickbait.js     # 5-layer Clickbait & Value Detection engine
     ├── scoring.js       # Quality/relevance scoring, calm titles, batch rotation
-    ├── background.js    # MV3 service worker (pool rotation, history, actions)
+    ├── adblock-data.js  # Ad-blocker CSS selectors, JSON keys, thresholds, rule docs
+    ├── adblock-main.js  # MAIN-world player-response pruning & circuit breaker
+    ├── adblock.js       # Isolated-world adblock layers, allowlist, fallback & anti-adblock UI
+    ├── background.js    # MV3 service worker (pool rotation, DNR sync, stats, actions)
     ├── content.js       # Home overlay, card actions, watch shield & timer
-    ├── options.js       # Options UI logic, quota estimator, backup import/export
+    ├── options.js       # Options UI logic, Ads settings, backup import/export
     └── popup.js         # Popup quick toggles & live status
 ```
 
@@ -136,6 +142,7 @@ ProTube includes a deterministic, local-first **Clickbait & Value Detection** la
 
 ```bash
 node tests/clickbait.test.js
+node tests/adblock.test.js
 python scripts/validate_extension.py
 ```
 
@@ -147,10 +154,33 @@ python scripts/validate_extension.py
 
 ---
 
+## YouTube Ad Blocker (Local-Only, 5-Layer Architecture)
+
+ProTube includes a toggleable (default ON) YouTube Ad Blocker built to remove ads without remote filter servers, external telemetry, or breaking playback:
+
+1. **Layer A — Cosmetic hiding (`css/content.css`, `js/adblock-data.js`)**: Gated by `html.ytcf-block-ads` (and `html.ytcf-hide-shopping` for product/merch shelves), hiding masthead banners, in-feed ad slots, promoted cards, player overlays/badges, companion ads, and Premium promo dialogs while collapsing empty gaps.
+2. **Layer B — Network blocking (`rules/ads.json`)**: A static Manifest V3 `declarativeNetRequest` ruleset (`ads_rules`) scoped via `initiatorDomains: ["youtube.com"]` to block known ad-serving and ad-tracking pings (`doubleclick.net`, `googlesyndication.com`, `googleadservices.com`, `2mdn.net`, `/pagead/`, `/api/stats/ads`, etc.) without blocking `googlevideo.com` playback or app APIs. Can be toggled at runtime and bypassed per-tab on allowlisted channels.
+3. **Layer C — Player-response pruning (`js/adblock-main.js`)**: Runs in the `"MAIN"` world at `document_start`, stripping ad keys (`adPlacements`, `playerAds`, `adSlots`, etc.) from `JSON.parse`, `Response.prototype.json` for player/next/browse/search endpoints, and `ytInitialPlayerResponse` / `ytInitialData`. Includes an automatic tab-session circuit breaker if a video fails to load or stalls for more than 8 seconds after pruning.
+4. **Layer D — Playback fallback (`js/adblock.js`)**: Uses a lightweight `MutationObserver` scoped strictly to `#movie_player` and `.ytp-ad-module` to click Skip when available, or mute, seek past finite ads, and raise `playbackRate` as a last resort, always restoring your original mute/volume/speed afterward.
+5. **Layer E — Anti-adblock prompt handling (`js/adblock.js`)**: Safely dismisses known enforcement popups once if a close button exists and shows a single calm session-pause notice if YouTube blocks playback.
+
+### Patching Selectors, Keys, and Rules When YouTube Changes
+
+- **Cosmetic selectors, JSON keys, and thresholds**: edit `js/adblock-data.js` (and keep `css/content.css` in sync; `tests/adblock.test.js` checks that selectors stay synced and avoid broad patterns).
+- **Network blocking rules**: edit `rules/ads.json` and document each rule ID in `DNR_RULES_DOC` inside `js/adblock-data.js`.
+- Run `node tests/adblock.test.js` and `python scripts/validate_extension.py` after any edit.
+
+### Known Ad-Blocker Limitations
+
+- YouTube updates its ad delivery, server-side ad insertion (SSAI), and anti-adblock checks frequently. Because ProTube ships all rules inside the extension package with no remote filter-list fetching, occasional ads or notices can appear until the next extension update.
+- Local block counters track ads hidden/pruned/skipped by page-level layers (A, C, D); browser-level DNR blocks occur silently inside the browser without inspecting traffic.
+
+---
+
 ## Privacy
 
 - **Zero tracking, zero analytics, zero external backend servers.**
-- Minimal permissions: only `storage` plus host access to `youtube.com` and `googleapis.com`.
+- Minimal permissions: `storage`, `declarativeNetRequest` (for YouTube-scoped static ad rules), plus host access to `youtube.com` and `googleapis.com`.
 - Read the full [Privacy Policy](PRIVACY.md).
 
 ---

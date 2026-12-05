@@ -39,7 +39,7 @@ manifest["browser_specific_settings"] = {
 }
 
 files = ["popup.html", "options.html"]
-for folder in ("js", "css", "icons"):
+for folder in ("js", "css", "icons", "rules"):
     files.extend(
         p.relative_to(ROOT).as_posix()
         for p in (ROOT / folder).rglob("*")

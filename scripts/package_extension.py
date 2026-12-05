@@ -9,9 +9,9 @@ OUT = ROOT / "dist"
 OUT.mkdir(exist_ok=True)
 manifest = json.loads((ROOT / "manifest.json").read_text(encoding="utf-8"))
 
-# Keep the package simple and complete: all runtime JS/CSS, HTML, icons and manifest.
+# Keep the package simple and complete: all runtime JS/CSS, rules, HTML, icons and manifest.
 files = ["manifest.json", "popup.html", "options.html"]
-for folder in ("js", "css", "icons"):
+for folder in ("js", "css", "icons", "rules"):
     files.extend(
         path.relative_to(ROOT).as_posix()
         for path in (ROOT / folder).rglob("*")

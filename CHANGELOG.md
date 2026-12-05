@@ -2,6 +2,21 @@
 
 All notable changes to ProTube (YT Focus Feed) are documented in this file.
 
+## [2.2.0] - 2026-12-05
+
+### Added
+- **YouTube Ad Blocker (5-layer local protection, default ON)**:
+  - **Layer A — Cosmetic hiding (`css/content.css`, `js/adblock-data.js`)**: hides masthead/banner ads, in-feed ad slots, promoted video cards, player overlay ads/badges, companion ads, Premium promo dialogs, and optional Shopping/product shelves under videos via `html.ytcf-block-ads` and `html.ytcf-hide-shopping`, collapsing empty gaps.
+  - **Layer B — Network blocking (`rules/ads.json`)**: static Manifest V3 `declarativeNetRequest` ruleset (`ads_rules`) scoped via `initiatorDomains: ["youtube.com"]` blocking YouTube/Google ad-serving and ad-tracking endpoints without touching video playback (`googlevideo.com`) or app APIs; supports runtime enable/disable and per-tab session allowlisting.
+  - **Layer C — Player-response pruning (`js/adblock-main.js`)**: `MAIN`-world `document_start` script safely pruning ad keys (`adPlacements`, `playerAds`, `adSlots`, etc.) from `JSON.parse`, `Response.prototype.json` on player/next/browse/search endpoints, and `ytInitialPlayerResponse` / `ytInitialData`, with an automatic tab-session circuit breaker on player error or playback stall.
+  - **Layer D — Playback fallback (`js/adblock.js`)**: player-scoped `MutationObserver` on `#movie_player` / `.ytp-ad-module` that clicks Skip when available or mutes, seeks past finite ads, and speeds up as a last resort while restoring user mute, volume, and playbackRate afterward.
+  - **Layer E — Anti-adblock prompt handling (`js/adblock.js`)**: dismisses known enforcement overlays when safe and shows at most one calm session-pause notice if YouTube blocks playback.
+- **Settings, Allowlist & Counters**:
+  - Added master and per-layer (A–D + Shopping) toggles, "Support creators" channel allowlist (`@handle` or `UC...` ID), weekly/total local ads-blocked counters, counter reset button, and export/import support in Options and Popup.
+- **Validation & Tests**:
+  - Added `tests/adblock.test.js` covering player-response pruning (nested structures, untouched reference invariant, malformed/null/huge inputs, frozen objects), selector safety denylist, and `rules/ads.json` syntax/ID uniqueness; integrated into `.github/workflows/ci.yml`.
+  - Updated `scripts/validate_extension.py`, `scripts/package_extension.py`, and `scripts/package_firefox.py` to validate and package `rules/` and ad-blocker scripts.
+
 ## [2.1.1] - 2026-11-28
 
 ### Improved

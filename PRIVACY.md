@@ -1,12 +1,20 @@
 # Privacy Policy: ProTube
 
-Last updated: 2026-11-25
+Last updated: 2026-12-05
 
 ProTube is a browser extension that changes how YouTube is presented in your browser. It does not operate a ProTube backend, account system, analytics service, or advertising tracker.
 
 ## Information stored on your device
 
-ProTube stores extension preferences, selected topics and channels, muted channels, trusted channels, saved video identifiers, feed/cache data, seen-video history, clickbait assessment caches, local feedback adjustments (channel/phrase weights), focus timer state, and watch-time counters in the browser's extension storage (`chrome.storage.sync` and `chrome.storage.local`). Synced settings may be synchronized by the browser vendor according to the user's browser account and sync settings. You can reset learned clickbait feedback at any time in Settings.
+ProTube stores extension preferences, selected topics and channels, muted channels, trusted channels, ad-blocker preferences and creator allowlist, saved video identifiers, feed/cache data, seen-video history, clickbait assessment caches, local feedback adjustments (channel/phrase weights), focus timer state, watch-time counters, and local ads-blocked counters in the browser's extension storage (`chrome.storage.sync` and `chrome.storage.local`). Synced settings may be synchronized by the browser vendor according to the user's browser account and sync settings. You can reset learned clickbait feedback or ads-blocked counters at any time in Settings.
+
+## Local ad blocking (no remote lists, no telemetry)
+
+ProTube's YouTube Ad Blocker runs completely locally inside your browser:
+
+- **No remotely hosted code or filter lists:** All cosmetic selectors, JSON keys, and `declarativeNetRequest` rules (`rules/ads.json`) ship inside the extension package and update only through extension updates.
+- **Scoped to YouTube:** Network blocking rules are scoped with `initiatorDomains: ["youtube.com"]` so other websites are unaffected.
+- **No telemetry:** Weekly and total ads-blocked counters stay exclusively on your device in `chrome.storage.local` and are never transmitted anywhere.
 
 ## Network requests and information sent to third parties
 
