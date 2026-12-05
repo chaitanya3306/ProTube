@@ -1,20 +1,17 @@
 ---
 name: Feature request
-about: Suggest an idea for ProTube
+about: Suggest an improvement or new idea for ProTube
 title: '[FEATURE] '
 labels: enhancement
 assignees: ''
 ---
 
-## Problem / Motivation
-A clear description of the problem or the motivation for this feature.
-*e.g. I'm always frustrated when...*
+## What problem would this solve?
+Describe what feels distracting, missing, or confusing right now.
+*For example: "I wish I could..."*
 
-## Proposed Solution
-Describe the solution you'd like.
+## What would you like ProTube to do?
+Describe your idea in plain words.
 
-## Alternatives Considered
-Any alternative solutions or features you've considered.
-
-## Additional Context
-Any other context, mockups, or screenshots.
+## Anything else? (optional)
+Add screenshots, sketches, or examples if helpful.

@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: "Troubleshooting Guide (Fix common problems fast)"
+    url: https://github.com/chaitanya3306/ProTube/blob/main/docs/TROUBLESHOOTING.md
+    about: "Check fixes for stuck videos, missing icon, empty feeds, or Firefox reloads before opening a bug."
+  - name: "Frequently Asked Questions (FAQ)"
+    url: https://github.com/chaitanya3306/ProTube/blob/main/docs/FAQ.md
+    about: "Answers on permissions, privacy, API keys, YouTube Shorts, and supporting creators."

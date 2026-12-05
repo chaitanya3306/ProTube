@@ -1,32 +1,28 @@
 ---
 name: Bug report
-about: Create a report to help us improve ProTube
+about: Something isn't working? Tell us what happened (no technical terms needed).
 title: '[BUG] '
 labels: bug
 assignees: ''
 ---
 
-## Bug Description
-A clear and concise description of the bug.
+> **Tip:** Many quick fixes (like a video stuck loading or an icon missing from the toolbar) are listed in our [Troubleshooting Guide](../../docs/TROUBLESHOOTING.md).
 
-## Steps to Reproduce
-1. Go to '...'
+## What browser and ProTube version are you using?
+- **Browser & version** (for example: Chrome 132, Edge 132, Firefox 140): 
+- **Operating system** (for example: Windows 11, macOS, Linux): 
+- **ProTube version** (shown next to the extension name on `chrome://extensions` or `about:debugging`): 
+
+## What happened?
+Describe what went wrong in plain words.
+
+## What did you expect to happen?
+Describe what you thought ProTube would do instead.
+
+## Steps to see the problem
+1. Open YouTube (or ProTube Settings) and go to '...'
 2. Click on '...'
-3. See error
+3. See what happened
 
-## Expected Behaviour
-What you expected to happen.
-
-## Actual Behaviour
-What actually happened.
-
-## Screenshots
-If applicable, add screenshots.
-
-## Environment
-- **Chrome version**: 
-- **Extension version**: (from chrome://extensions)
-- **OS**: 
-
-## Additional Context
-Any other context about the problem.
+## Screenshots or error messages (optional)
+If you can, paste a screenshot or any red error message you saw (please make sure no personal API keys are visible).
